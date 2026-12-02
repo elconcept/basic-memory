@@ -9,12 +9,12 @@ services:
       context: /volume2/docker/basic-memory
       dockerfile: Dockerfile
       # appuser = uid procesu, wiec /home/appuser (cache HF/xet, ~/.cache) jest zapisywalny.
-      # Upstream ma domyslnie 1000:1000, a kontener chodzil jako 1026 -> "Permission denied" przy pobieraniu modelu.
-      args: {UID: "1026", GID: "100"}
+      # Upstream ma domyslnie 1000:1000, wiec UID/GID obrazu musza odpowiadac uzytkownikowi NAS (1029:100).
+      args: {UID: "1029", GID: "100"}
     image: mcp-basic-memory:latest
     container_name: mcp-basic-memory
     # uid NAS "eviltwin" - pliki notatek sa edytowalne z Holyclaude.
-    user: "1026:100"
+    user: "1029:100"
     volumes:
       - basic-memory-config:/home/appuser/.basic-memory:rw
       - /volume1/dokumentacja/knowledge:/app/data:rw
