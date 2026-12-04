@@ -80,19 +80,14 @@ Pick the path that fits you. Both run the same product on the same Markdown.
 - Requires Python via [`uv`](https://docs.astral.sh/uv/)
 
 ```bash
-uv tool install basic-memory --prerelease=allow
+uv tool install basic-memory
 ```
-
-`--prerelease=allow` is required: Basic Memory 0.23 depends on a FastMCP 4
-pre-release, and `uv` only accepts pre-releases of transitive dependencies when
-told to — without the flag it silently installs an older release. The same flag
-goes on every `uvx` / `uv tool upgrade` command below.
 
 For Postgres deployments that store semantic vectors in Milvus, install the
 first-party optional extra instead:
 
 ```bash
-uv tool install "basic-memory[milvus]" --prerelease=allow
+uv tool install "basic-memory[milvus]"
 ```
 
 [**Configure your client ↓**](#connect-your-ai-client)
@@ -290,7 +285,7 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json`:
   "mcpServers": {
     "basic-memory": {
       "command": "uvx",
-      "args": ["--prerelease=allow", "basic-memory", "mcp"]
+      "args": ["basic-memory", "mcp"]
     }
   }
 }
@@ -304,7 +299,7 @@ Restart Claude Desktop. Notes live in `~/basic-memory` by default.
 ### Claude Code
 
 ```bash
-claude mcp add basic-memory -- uvx --prerelease=allow basic-memory mcp
+claude mcp add basic-memory -- uvx basic-memory mcp
 ```
 
 For the full memory bridge — session briefings, pre-compaction checkpoints, and
@@ -318,7 +313,7 @@ Add to `~/.codex/config.toml`:
 ```toml
 [mcp_servers.basic-memory]
 command = "uvx"
-args = ["--prerelease=allow", "basic-memory", "mcp"]
+args = ["basic-memory", "mcp"]
 ```
 
 Codex can keep its default MCP approval behavior, or you can pre-approve eligible
@@ -327,7 +322,7 @@ Basic Memory tools by adding this server-scoped setting to the same table:
 ```toml
 [mcp_servers.basic-memory]
 command = "uvx"
-args = ["--prerelease=allow", "basic-memory", "mcp"]
+args = ["basic-memory", "mcp"]
 default_tools_approval_mode = "approve"
 ```
 
@@ -346,7 +341,7 @@ Add to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
   "mcpServers": {
     "basic-memory": {
       "command": "uvx",
-      "args": ["--prerelease=allow", "basic-memory", "mcp"]
+      "args": ["basic-memory", "mcp"]
     }
   }
 }
@@ -362,7 +357,7 @@ Add to your User Settings (JSON):
     "servers": {
       "basic-memory": {
         "command": "uvx",
-        "args": ["--prerelease=allow", "basic-memory", "mcp"]
+        "args": ["basic-memory", "mcp"]
       }
     }
   }
@@ -575,6 +570,27 @@ Most tools default to text; `bm_context` defaults to JSON. Pass
 name, `workspace/project`, or external UUID through `project`.
 Use `bm_man(page="bm-search(3)")` for the installed contract, or see the
 [tool guide](docs/ai-assistant-guide-extended.md). CLI commands retain their shell names.
+
+### Read-only mode
+
+Set `BASIC_MEMORY_READ_ONLY=true` on an MCP server that should not offer writes:
+only tools annotated `readOnlyHint: true` stay available, so `bm_write`,
+`bm_edit`, `bm_move`, `bm_delete`, `bm_project_create` and `bm_project_delete`
+disappear from the tool list and cannot be called.
+
+Read-only mode covers the tools, not the indexer. Indexing keeps running so
+notes written on disk by another process still appear in search, which means a
+read-only instance can still write on its own: the indexer stamps `permalink:`
+frontmatter into files during sync, and it starts a file watcher and a startup
+scan. When one vault is shared by several MCP clients and only one of them
+should write, also set `BASIC_MEMORY_INDEX_CHANGES=false` on the read-only
+ones. That leaves a single indexing writer and no redundant watchers, while
+the primary client keeps indexing.
+
+```bash
+# secondary harness: read tools only, no indexing, no watcher
+BASIC_MEMORY_READ_ONLY=true BASIC_MEMORY_INDEX_CHANGES=false basic-memory mcp
+```
 
 ## CLI essentials
 
