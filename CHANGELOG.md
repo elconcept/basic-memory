@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## v1.1.0 (2026-12-04)
+## v1.1.0 (2026-12-06)
 
 Basic Memory 1.1 gives every MCP tool one operation: `bm_project` and `bm_schema` are
 split into separate tools. It adds moves between projects, skills over MCP (bundled
@@ -58,8 +58,9 @@ installs only patch releases; minor and major releases are announced with
 
 - **Move notes and folders between projects.** `bm_move(...,
   destination_project="research")` moves a note or a directory into another project.
-  The moved note is new in the target, with a new id and its own history; links are
-  not rewritten, and a note already at the destination is never replaced (#1842,
+  The moved note is new in the target, with a new id, a permalink for its new path
+  and its own history; its old permalink does not follow it, links are not
+  rewritten, and a note already at the destination is never replaced (#1842,
   #2048).
 
 - **Skills over MCP.** The server serves the bundled `memory-*` skills as
@@ -87,7 +88,10 @@ installs only patch releases; minor and major releases are announced with
 
 - **Notes as MCP skills.** A note with `type: skill` and Agent Skills `name` and
   `description` frontmatter is served as `skill://<project>/<name>/SKILL.md`, next to
-  the bundled skills (#2139).
+  the bundled skills (#2139). Serving is off by default, since any agent that can
+  write a note could write a skill: turn it on per project with
+  `bm project skills <project>` (`--off` to stop). The new `skills(7)` manual page
+  covers both kinds of skill.
 
 - **A person in the web app can unlock a locked note.** `locked: true` still stops
   agents from changing or unlocking a note; a host-verified person can remove the
@@ -114,6 +118,11 @@ installs only patch releases; minor and major releases are announced with
   tool environment. The README, docs, plugins and integration installers drop the flag,
   and auto-update and its hints pass `--prerelease=if-necessary-or-explicit`, which
   replaces the setting uv saved from an older install (#2164, #2177).
+
+- The `bm_list` and `bm_find` `path` description no longer says `<project>/path`
+  reaches another project; the prefix must agree with `project`. The conflict error
+  now suggests passing the other project instead of leaving `project` out, which the
+  schema does not allow (#2218, #2232). Thanks @anhnt256.
 
 - **A workspace-qualified project or a cloud external ID now reaches that cloud
   project, even when a local project has the same name.** `--project <workspace>/<name>`
@@ -289,6 +298,11 @@ installs only patch releases; minor and major releases are announced with
 - OpenClaw integration: starts when its project already exists in another folder
   (#1988, #1989) and shows the schema results the server actually returns (#1997,
   #1998).
+
+- `bm import chatgpt` keeps the text of image, audio and file messages
+  (`multimodal_text`), and `bm import chatgpt` and `bm import claude conversations` no
+  longer stop on `null` message fields or thinking and tool-use blocks (#2230, #2231).
+  Thanks @GEM-ICE.
 
 ### Performance
 
